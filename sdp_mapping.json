@@ -1,0 +1,56 @@
+[
+  {
+    "Area": "Azure Compute",
+    "Feature": "Virtual Machines",
+    "Component": "VM Management API",
+    "Keywords": "virtual machine, VM, compute, azure compute, provisioning, deployment",
+    "PrimarySME": "john.doe@microsoft.com",
+    "ContributingSME": "jane.smith@microsoft.com",
+    "AccountableEMGC": "manager@microsoft.com"
+  },
+  {
+    "Area": "Azure Storage",
+    "Feature": "Blob Storage",
+    "Component": "Blob API",
+    "Keywords": "blob, storage, upload, download, container, azure storage",
+    "PrimarySME": "alice.johnson@microsoft.com",
+    "ContributingSME": "bob.williams@microsoft.com",
+    "AccountableEMGC": "storage.manager@microsoft.com"
+  },
+  {
+    "Area": "Azure Networking",
+    "Feature": "Virtual Network",
+    "Component": "VNet Gateway",
+    "Keywords": "virtual network, VNet, gateway, VPN, networking, connectivity",
+    "PrimarySME": "charlie.brown@microsoft.com",
+    "ContributingSME": "diana.prince@microsoft.com",
+    "AccountableEMGC": "network.manager@microsoft.com"
+  },
+  {
+    "Area": "Azure Identity",
+    "Feature": "Azure Active Directory",
+    "Component": "Authentication",
+    "Keywords": "AAD, Azure AD, authentication, login, sign-in, identity, credentials",
+    "PrimarySME": "eve.adams@microsoft.com",
+    "ContributingSME": "frank.miller@microsoft.com",
+    "AccountableEMGC": "identity.manager@microsoft.com"
+  },
+  {
+    "Area": "Azure Database",
+    "Feature": "SQL Database",
+    "Component": "Query Engine",
+    "Keywords": "SQL, database, query, connection, SQL Server, Azure SQL",
+    "PrimarySME": "grace.lee@microsoft.com",
+    "ContributingSME": "henry.taylor@microsoft.com",
+    "AccountableEMGC": "database.manager@microsoft.com"
+  },
+  {
+    "Area": "Azure Kubernetes Service",
+    "Feature": "AKS Cluster",
+    "Component": "Node Management",
+    "Keywords": "AKS, Kubernetes, container, pod, node, cluster, orchestrator",
+    "PrimarySME": "iris.wang@microsoft.com",
+    "ContributingSME": "jack.chen@microsoft.com",
+    "AccountableEMGC": "kubernetes.manager@microsoft.com"
+  }
+]

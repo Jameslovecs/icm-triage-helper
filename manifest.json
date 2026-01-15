@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "ICM Triage Helper",
+  "version": "1.0.0",
+  "description": "Helps triage incidents from Microsoft ICM portal by extracting and analyzing incident data",
+  "permissions": [
+    "tabs",
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  "host_permissions": [
+    "https://portal.microsofticm.com/*"
+  ],
+  "background": {
+    "service_worker": "service_worker.js"
+  },
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://portal.microsofticm.com/*"],
+      "js": ["content_list.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["sdp_mapping.json"],
+      "matches": ["https://portal.microsofticm.com/*"]
+    }
+  ]
+}
