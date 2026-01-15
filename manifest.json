@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "description": "Helps triage incidents from Microsoft ICM portal by extracting and analyzing incident data",
   "permissions": [
+    "sidePanel",
     "tabs",
     "storage",
     "scripting",
@@ -17,6 +18,9 @@
   },
   "action": {
     "default_popup": "popup.html"
+  },
+  "side_panel": {
+    "default_path": "panel.html"
   },
   "content_scripts": [
     {

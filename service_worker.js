@@ -35,6 +35,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   } else if (message.action === 'openAndAnalyze') {
     handleOpenAndAnalyze(message.links, sendResponse);
     return true;
+  } else if (message.action === 'openAndAnalyzeBackground') {
+    handleOpenAndAnalyzeBackground(message.links, sendResponse);
+    return true;
   } else if (message.action === 'incidentScraped') {
     handleIncidentScraped(message.data, sendResponse);
     return true;
@@ -107,23 +110,38 @@ async function handleOpenAndAnalyze(links, sendResponse) {
       });
       
       // Inject content script and scrape
-      const scrapeResults = await chrome.scripting.executeScript({
+      await chrome.scripting.executeScript({
         target: { tabId: tab.id },
         files: ['content_incident.js']
       });
       
+      // Small delay to ensure script is loaded
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
       const scrapeData = await chrome.scripting.executeScript({
         target: { tabId: tab.id },
-        func: () => {
+        func: async () => {
           if (typeof window.scrapeIncidentDetails === 'function') {
-            return window.scrapeIncidentDetails();
+            // The function is now async, so we need to await it
+            try {
+              return await window.scrapeIncidentDetails();
+            } catch (e) {
+              return { error: e.message || 'Scraping failed' };
+            }
           }
-          return null;
+          return { error: 'scrapeIncidentDetails function not found' };
         }
       });
       
-      const incidentData = scrapeData[0].result;
-      if (incidentData) {
+      const incidentData = scrapeData[0]?.result;
+      
+      // Check for error in result
+      if (incidentData?.error) {
+        results.push({
+          link: link,
+          error: incidentData.error
+        });
+      } else if (incidentData) {
         // Analyze the incident
         const analysis = await analyzeIncident(incidentData);
         results.push({
@@ -132,6 +150,11 @@ async function handleOpenAndAnalyze(links, sendResponse) {
           analysis: analysis,
           tabId: tab.id
         });
+      } else {
+        results.push({
+          link: link,
+          error: 'Failed to scrape incident data'
+        });
       }
     } catch (error) {
       console.error(`Error processing ${link}:`, error);
@@ -139,6 +162,111 @@ async function handleOpenAndAnalyze(links, sendResponse) {
         link: link,
         error: error.message
       });
+    }
+  }
+  
+  sendResponse({ success: true, results: results });
+}
+
+// Open incident tabs in background, analyze them, and close tabs after processing
+async function handleOpenAndAnalyzeBackground(links, sendResponse) {
+  const results = [];
+  const tabsToClose = [];
+  
+  for (const link of links) {
+    try {
+      // Open tab in background (inactive)
+      const tab = await chrome.tabs.create({ url: link, active: false });
+      tabsToClose.push(tab.id);
+      
+      // Wait for page to load
+      await new Promise((resolve) => {
+        const listener = (tabId, changeInfo) => {
+          if (tabId === tab.id && changeInfo.status === 'complete') {
+            chrome.tabs.onUpdated.removeListener(listener);
+            // Additional delay to ensure page is fully rendered
+            setTimeout(resolve, 1000);
+          }
+        };
+        chrome.tabs.onUpdated.addListener(listener);
+        
+        // Timeout after 10 seconds
+        setTimeout(() => {
+          chrome.tabs.onUpdated.removeListener(listener);
+          resolve();
+        }, 10000);
+      });
+      
+      // Inject content script and scrape
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ['content_incident.js']
+      });
+      
+      // Small delay to ensure script is loaded
+      await new Promise(resolve => setTimeout(resolve, 100));
+      
+      const scrapeData = await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        func: async () => {
+          if (typeof window.scrapeIncidentDetails === 'function') {
+            // The function is now async, so we need to await it
+            try {
+              return await window.scrapeIncidentDetails();
+            } catch (e) {
+              return { error: e.message || 'Scraping failed' };
+            }
+          }
+          return { error: 'scrapeIncidentDetails function not found' };
+        }
+      });
+      
+      const incidentData = scrapeData[0]?.result;
+      
+      // Check for error in result
+      if (incidentData?.error) {
+        results.push({
+          link: link,
+          error: incidentData.error
+        });
+      } else if (incidentData) {
+        // Analyze the incident
+        const analysis = await analyzeIncident(incidentData);
+        results.push({
+          link: link,
+          data: incidentData,
+          analysis: analysis
+        });
+      } else {
+        results.push({
+          link: link,
+          error: 'Failed to scrape incident data'
+        });
+      }
+      
+      // Close the tab after processing
+      try {
+        await chrome.tabs.remove(tab.id);
+      } catch (e) {
+        console.warn(`Could not close tab ${tab.id}:`, e);
+      }
+      
+    } catch (error) {
+      console.error(`Error processing ${link}:`, error);
+      results.push({
+        link: link,
+        error: error.message
+      });
+      
+      // Try to close tab even on error
+      if (tabsToClose.length > 0) {
+        const tabId = tabsToClose[tabsToClose.length - 1];
+        try {
+          await chrome.tabs.remove(tabId);
+        } catch (e) {
+          // Ignore close errors
+        }
+      }
     }
   }
   
